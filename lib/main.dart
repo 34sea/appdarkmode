@@ -2,9 +2,16 @@ import 'package:appdarkmode/page/home_view.dart';
 import 'package:appdarkmode/theme/app_theme.dart';
 import 'package:appdarkmode/utils/theme_provider.dart';
 import 'package:flutter/material.dart';
+import 'package:hive_flutter/adapters.dart';
 import 'package:provider/provider.dart';
 
-void main() {
+void main() async {
+   WidgetsFlutterBinding.ensureInitialized();
+
+  await Hive.initFlutter();
+
+  await Hive.openBox('settings');
+
   runApp(
     ChangeNotifierProvider(
       create: (_) => ThemeProvider(),
