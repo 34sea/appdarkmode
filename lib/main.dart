@@ -1,23 +1,30 @@
 import 'package:appdarkmode/page/home_view.dart';
+import 'package:appdarkmode/service/theme_service.dart';
 import 'package:appdarkmode/theme/app_theme.dart';
 import 'package:appdarkmode/utils/theme_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:hive_flutter/adapters.dart';
-import 'package:provider/provider.dart';
 
-void main() async {
-   WidgetsFlutterBinding.ensureInitialized();
+
+
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
 
   await Hive.initFlutter();
-
   await Hive.openBox('settings');
 
-  runApp(
-    ChangeNotifierProvider(
-      create: (_) => ThemeProvider(),
-      child: const MyApp(),
-    ),
+  final box = Hive.box('settings');
+
+  final isDark = box.get(
+    'darkMode',
+    defaultValue: false,
   );
+
+  themeNotifier.value =
+      isDark ? ThemeMode.dark : ThemeMode.light;
+
+  runApp(const MyApp());
 }
 
 
@@ -26,14 +33,18 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final themeProvider = Provider.of<ThemeProvider>(context);
 
-    return MaterialApp(
-      title: 'Flutter Demo',
-      theme: AppTheme.lightTheme,
-      darkTheme: AppTheme.darkTheme,
-      themeMode: themeProvider.themeMode,
-      home: HomeView(),
+    return ValueListenableBuilder(
+      valueListenable: themeNotifier,
+      builder: (context, mode, child) {
+        return MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: AppTheme.lightTheme,
+          darkTheme: AppTheme.darkTheme,
+          themeMode: mode,
+          home: const HomeView(),
+        );
+      },
     );
   }
 }

@@ -1,6 +1,6 @@
-import 'package:appdarkmode/utils/theme_provider.dart';
+import 'package:appdarkmode/main.dart';
+import 'package:appdarkmode/service/theme_service.dart';
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
 
 class CustomBottomBar extends StatelessWidget {
   final int currentIndex;
@@ -14,7 +14,7 @@ class CustomBottomBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final themeProvider = context.watch<ThemeProvider>();
+    // final themeProvider = context.watch<ThemeProvider>();
 
     return BottomAppBar(
       child: Row(
@@ -42,12 +42,12 @@ class CustomBottomBar extends StatelessWidget {
 
           IconButton(
             icon: Icon(
-              themeProvider.themeMode == ThemeMode.dark
+              themeNotifier.value == ThemeMode.dark
                   ? Icons.light_mode
                   : Icons.dark_mode,
             ),
-            onPressed: () {
-              themeProvider.toggleTheme();
+            onPressed: () async {
+              await toggleTheme();
             },
           ),
         ],
